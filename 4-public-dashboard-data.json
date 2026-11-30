@@ -1,41 +1,13 @@
 {
   "practice": {
-    "leetcode": 392,
+    "leetcode": 396,
     "codeforces": 20
   },
   "design": 6,
   "repos": 71,
-  "followers": 0,
-  "contributions": 3749,
+  "followers": 1,
+  "contributions": 3754,
   "days": [
-    {
-      "date": "2025-11-23",
-      "level": 0
-    },
-    {
-      "date": "2025-11-24",
-      "level": 0
-    },
-    {
-      "date": "2025-11-25",
-      "level": 0
-    },
-    {
-      "date": "2025-11-26",
-      "level": 0
-    },
-    {
-      "date": "2025-11-27",
-      "level": 0
-    },
-    {
-      "date": "2025-11-28",
-      "level": 0
-    },
-    {
-      "date": "2025-11-29",
-      "level": 0
-    },
     {
       "date": "2025-11-30",
       "level": 0
@@ -1491,6 +1463,14 @@
     {
       "date": "2026-11-28",
       "level": 2
+    },
+    {
+      "date": "2026-11-29",
+      "level": 1
+    },
+    {
+      "date": "2026-11-30",
+      "level": 0
     }
   ],
   "stars": 0,
