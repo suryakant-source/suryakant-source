@@ -1,12 +1,12 @@
 {
   "practice": {
-    "leetcode": 408,
+    "leetcode": 412,
     "codeforces": 20
   },
   "design": 6,
-  "repos": 71,
+  "repos": 72,
   "followers": 1,
-  "contributions": 3944,
+  "contributions": 4033,
   "days": [
     {
       "date": "2025-11-30",
@@ -1478,7 +1478,11 @@
     },
     {
       "date": "2026-12-02",
-      "level": 1
+      "level": 2
+    },
+    {
+      "date": "2026-12-03",
+      "level": 2
     }
   ],
   "stars": 0,
@@ -1574,6 +1578,10 @@
     [
       "JAVA-Programming",
       "Java"
+    ],
+    [
+      "jhatpat-quick-commerce",
+      "JavaScript"
     ],
     [
       "Job-Copilot",
