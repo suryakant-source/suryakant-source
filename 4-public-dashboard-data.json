@@ -1,12 +1,12 @@
 {
   "practice": {
-    "leetcode": 464,
+    "leetcode": 468,
     "codeforces": 20
   },
   "design": 6,
   "repos": 76,
   "followers": 1,
-  "contributions": 6498,
+  "contributions": 6633,
   "days": [
     {
       "date": "2025-12-14",
@@ -1482,7 +1482,7 @@
     },
     {
       "date": "2026-12-17",
-      "level": 1
+      "level": 2
     }
   ],
   "stars": 0,
