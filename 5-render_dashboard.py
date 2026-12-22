@@ -56,49 +56,57 @@ for light in (False,True):
  c+=text(42,307,'Primary language per repo. Not coding time or proficiency.',14,'$MUT');svg('languages',338,c,light)
  c=text(42,49,'PRACTICE LOG / REAL SOURCE ARCHIVE',15,'$MUT')+text(42,113,f"{practice['leetcode']} LeetCode files  /  {practice['codeforces']} Codeforces files",27)
  c+=text(42,164,'Python / AI-assisted practice / original source uploads',16)+text(42,205,'Archive counts only. Not total judge solves, contest rating or unaided skill.',13,'$MUT');svg('practice',238,c,light)
-# Animated ASCII name drawn as actual sampled glyph pixels
+# Static theme-aware ASCII name drawn as sampled glyph pixels
 mask=Image.new('L',(1000,125));md=ImageDraw.Draw(mask);md.text((48,8),'SURYAKANT SAHOO',font=f(100,True),fill=255)
-frames=[]
-for k in range(20):
- im=Image.new('RGB',(1000,145),'#081817');d=ImageDraw.Draw(im)
+for light in (False,True):
+ bg,hi,lo=('#eff8f4','#20745e','#6d9e91') if light else ('#081817',mint,'#467f6f')
+ im=Image.new('RGB',(1000,145),bg);d=ImageDraw.Draw(im)
  for y in range(10,120,8):
   for x in range(40,950,7):
-   if mask.getpixel((x,y))>100:d.text((x,y),'+' if (x//7+y//8)%3 else ':',font=f(10),fill=mint if abs(x-k*50)<90 else '#467f6f')
- frames.append(im)
-frames[0].save(root/'wordmark.gif',save_all=True,append_images=frames[1:],duration=[1600]+[100]*19,loop=0,optimize=True)
-# Two original animations using the exact public contribution day levels
-colors=['#173c35','#2b6653','#419175','#6bb99b','#9aebca'];start=datetime.date.fromisoformat(days[0]['date']);cells=[]
+   if mask.getpixel((x,y))>100:
+    is_plus=(x//7+y//8)%3!=0
+    d.text((x,y),'+' if is_plus else ':',font=f(10),fill=hi if is_plus else lo)
+ im.save(root/f'wordmark-{"light" if light else "dark"}.png',optimize=True)
+# Static theme-aware contribution-board graphic using the exact public contribution day levels
+start=datetime.date.fromisoformat(days[0]['date']);cells=[]
 for day in days:
  delta=(datetime.date.fromisoformat(day['date'])-start).days;cells.append((40+(delta//7)*17,85+(delta%7)*22,day['level'],day['date']))
 active=[i for i,c in enumerate(cells) if c[2]];targets=active[::max(1,len(active)//12)][:12]
-def board(title,h=335):
- im=Image.new('RGB',(1000,h),'#081817');d=ImageDraw.Draw(im);d.rounded_rectangle((8,8,991,h-9),20,outline='#386b5c',width=2);d.text((40,30),title,font=f(21,True),fill=mint);return im,d
-frames=[]
-for k in range(96):
- im,d=board('ORBIT / CONTRIBUTION TARGETS',365);idx=min(k//8,len(targets)-1);phase=k%8;target=targets[idx];tx,ty,lv,dt=cells[target];destroyed=set(targets[:idx])
+def board(title,h=365,light=False):
+ bg,outline,accent=('#eff8f4','#8cb5a8','#20745e') if light else ('#081817','#386b5c',mint)
+ im=Image.new('RGB',(1000,h),bg);d=ImageDraw.Draw(im);d.rounded_rectangle((8,8,991,h-9),20,outline=outline,width=2);d.text((40,30),title,font=f(21,True),fill=accent);return im,d
+for light in (False,True):
+ palette=['#d9ece4','#a8dcc7','#6fc2a5','#3c9b7d','#20745e'] if light else ['#173c35','#2b6653','#419175','#6bb99b','#9aebca']
+ accent,secondary,beam,muted=('#20745e','#287d85','#123f37','#4d7169') if light else (mint,cyan,'#effff6','#8cac9f')
+ im,d=board('ORBIT / CONTRIBUTION TARGETS',365,light)
+ target_set=set(targets)
  for i,(x,y,l,dd) in enumerate(cells):
-  if i not in destroyed and not (i==target and phase>5):d.rounded_rectangle((x,y,x+11,y+13),3,fill=colors[l])
- px=tx+5;py=285;d.polygon([(px,py-17),(px-13,py+12),(px,py+6),(px+13,py+12)],fill=mint);d.polygon([(px-5,py+13),(px,py+22+(k%3)*3),(px+5,py+13)],fill=cyan)
- if phase<6:
-  by=py-25-(py-ty-30)*phase/5;d.line((px,by+12,px,by),fill='#effff6',width=3)
+  d.rounded_rectangle((x,y,x+11,y+13),3,fill=palette[l])
+  if i in target_set:d.rounded_rectangle((x-1,y-1,x+12,y+14),4,outline=secondary,width=1)
+ if targets:
+  target=targets[len(targets)//2];tx,ty,lv,dt=cells[target]
+  px=tx+5;py=285
+  d.rounded_rectangle((tx-3,ty-3,tx+14,ty+16),5,outline=accent,width=2)
+  d.polygon([(px,py-17),(px-13,py+12),(px,py+6),(px+13,py+12)],fill=accent)
+  d.polygon([(px-5,py+13),(px,py+24),(px+5,py+13)],fill=secondary)
+  for by in range(ty+22,py-22,16):
+   d.line((px,by,px,min(by+8,py-22)),fill=beam,width=3)
+  footer=f'STATIC SNAPSHOT  /  Target day: {dt}  /  {len(active)} active days'
  else:
-  r=9+(phase-6)*6
-  for a in range(8):
-   an=a*math.pi/4;d.line((px+math.cos(an)*r*.5,ty+6+math.sin(an)*r*.5,px+math.cos(an)*r,ty+6+math.sin(an)*r),fill=cyan,width=2)
- d.text((40,328),f'ANIMATED DEMO  /  Target day: {dt}  /  Not playable in README',font=f(14),fill='#8cac9f');frames.append(im)
-frames[0].save(root/'shooter.gif',save_all=True,append_images=frames[1:],duration=[1800]+[90]*95,loop=0,optimize=True)
-frames[46].save('/tmp/shooter-preview.png')
-def pic(n,alt):return f'<picture><source media="(prefers-color-scheme: light)" srcset="assets-v3/{n}-light.svg"><img src="assets-v3/{n}-dark.svg" width="100%" alt="{alt}"></picture>'
+  footer='STATIC SNAPSHOT  /  No active contribution days in window'
+ d.text((40,328),footer,font=f(14),fill=muted)
+ im.save(root/f'shooter-{"light" if light else "dark"}.png',optimize=True)
+def pic(n,alt,ext='svg'):return f'<picture><source media="(prefers-color-scheme: light)" srcset="assets-v3/{n}-light.{ext}"><img src="assets-v3/{n}-dark.{ext}" width="100%" alt="{alt}"></picture>'
 def div():return '\n<p align="center">─────── ◇ ───────</p>\n'
 links='<a href="https://suryakant-sahoo-portfolio.netlify.app/">Portfolio</a> · <a href="https://suryakant16-portfolio.netlify.app/">AI demos</a> · <a href="https://www.linkedin.com/in/suryakant-sahoo19/">LinkedIn</a> · <a href="mailto:xbsuryakant@gmail.com">Email</a>'
-s='<div align="center">\n<p><sub>FIELD NOTES / SURYAKANT SAHOO</sub></p>\n'+pic('hero','Original mint city-of-ideas scene')+'\n<img src="assets-v3/wordmark.gif" width="100%" alt="Suryakant Sahoo animated ASCII name">\n<p><strong>Web + AI developer</strong> · Bhubaneswar, India</p>\n<p>Small steps. Honest work. Useful things.</p>\n<p>'+links+'</p>\n</div>\n'+div()
+s='<div align="center">\n<p><sub>FIELD NOTES / SURYAKANT SAHOO</sub></p>\n'+pic('hero','Original mint city-of-ideas scene')+'\n'+pic('wordmark','Suryakant Sahoo ASCII wordmark','png')+'\n<p><strong>Web + AI developer</strong> · Bhubaneswar, India</p>\n<p>Small steps. Honest work. Useful things.</p>\n<p>'+links+'</p>\n</div>\n'+div()
 s+=f'<table width="100%"><tr><td width="58%" valign="top"><h2>The point of view</h2><blockquote>Small steps. Honest work. Useful things.</blockquote><p>I build web interfaces, AI automations, agentic AI and RAG projects. I use AI coding tools and keep learning through practice.</p><p>Open to remote roles and freelance projects.</p></td><td width="42%" valign="top"><code>PROFILE</code><p>ROLE · Web + AI developer<br>BASED · Bhubaneswar, India<br>FOCUS · Automation / Agentic AI / RAG</p><p>{u["public_repos"]} public repos<br>{num} public contributions<br>{u["followers"]} follower</p></td></tr></table>\n'+div()
 s+='<h2>In the current cut</h2>\n'+pic('highlights','Web, AI and programming practice highlights')+div()+'<h2>Production palette</h2>\n'+pic('stack','Project and practice tools')+div()+'<h2>Language signal</h2>\n'+pic('languages','Public primary-language repository breakdown')+'<h2>Practice log</h2>\n'+pic('practice','Real archived LeetCode and Codeforces source counts')+'<p><a href="https://github.com/suryakant-source/dsa-solutions">Browse the source archive</a></p>'+div()+'<h2>Featured reel</h2>\n'+pic('projects','Four personal repository cards')+'\n<table width="100%"><tr>'
 for name,desc in [('promptforge-ai','Next.js prompt UI prototype. Preset demo, not live generation.'),('dsa-solutions','AI-assisted LeetCode and Codeforces Python archive.'),('JAVA-Programming','Java programming practice.'),('C-programming','C programming practice.')]:
  r=next(r for r in repos if r['name']==name);s+=f'<td width="25%" valign="top"><strong><a href="{r["html_url"]}">{name}</a></strong><p>{desc}</p><sub>{r["language"] or "Practice"}</sub></td>'
-s+='</tr></table>\n<p><sub>Personal demos and practice, not paid client-work claims.</sub></p>\n'+div()+pic('stats','Public repository, contribution, follower and star snapshot')+div()+'<h2>Play the next move</h2>\n<img src="assets-v3/shooter.gif" width="100%" alt="Original auto-playing space shooter targeting public contribution cells">\n<p><sub>Original auto-playing animated demo, not an interactive game. Targets use real public contribution day levels. The animation does not change GitHub activity.</sub></p>\n'+div()+'<div align="center"><sub>THE NEXT SCENE</sub><h2>Keep the story moving</h2><p>Have an idea for a useful website or automation? Get in touch.</p><p>'+links+'</p><p><sub>Original self-hosted profile assets. Public snapshots refresh daily only when data changes.</sub></p></div>\n'
-mapping={'hero-dark.svg':'1-hero-dark.svg','hero-light.svg':'2-hero-light.svg','highlights-dark.svg':'3-highlights-dark.svg','highlights-light.svg':'4-highlights-light.svg','projects-dark.svg':'5-projects-dark.svg','projects-light.svg':'6-projects-light.svg','shooter.gif':'15-shooter-start.gif','stack-dark.svg':'8-stack-dark.svg','stack-light.svg':'9-stack-light.svg','stats-dark.svg':'10-stats-dark.svg','stats-light.svg':'11-stats-light.svg','wordmark.gif':'14-wordmark-start.gif'}
+s+='</tr></table>\n<p><sub>Personal demos and practice, not paid client-work claims.</sub></p>\n'+div()+pic('stats','Public repository, contribution, follower and star snapshot')+div()+'<h2>Play the next move</h2>\n'+pic('shooter','Static contribution-board graphic showing active targets and ship position','png')+'\n<p><sub>Original static contribution-board snapshot, not an interactive game. Targets use real public contribution day levels. This graphic does not change GitHub activity.</sub></p>\n'+div()+'<div align="center"><sub>THE NEXT SCENE</sub><h2>Keep the story moving</h2><p>Have an idea for a useful website or automation? Get in touch.</p><p>'+links+'</p><p><sub>Original self-hosted profile assets. Public snapshots refresh daily only when data changes.</sub></p></div>\n'
+mapping={'hero-dark.svg':'1-hero-dark.svg','hero-light.svg':'2-hero-light.svg','highlights-dark.svg':'3-highlights-dark.svg','highlights-light.svg':'4-highlights-light.svg','projects-dark.svg':'5-projects-dark.svg','projects-light.svg':'6-projects-light.svg','stack-dark.svg':'8-stack-dark.svg','stack-light.svg':'9-stack-light.svg','stats-dark.svg':'10-stats-dark.svg','stats-light.svg':'11-stats-light.svg'}
 for a,b in mapping.items():
  s=s.replace('assets-v3/'+a,'assets-v3/'+b);(root/a).rename(root/b)
-for stale in ['12-trail.gif','7-shooter.gif','13-wordmark.gif']: (root/stale).unlink(missing_ok=True)
-pathlib.Path('README.md').write_text(s);st.write_text(json.dumps(state,indent=2));print('Generated original scene, wordmark, cards, trail and shooter')
+for stale in ['12-trail.gif','7-shooter.gif','13-wordmark.gif','14-wordmark-start.gif','15-shooter-start.gif']: (root/stale).unlink(missing_ok=True)
+pathlib.Path('README.md').write_text(s);st.write_text(json.dumps(state,indent=2));print('Generated original scene, static wordmark, cards and contribution board')
