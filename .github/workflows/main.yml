@@ -19,6 +19,29 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 5-render_dashboard.py
+      - name: Verify no GIFs in README and all assets exist
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+
+          readme = pathlib.Path('README.md').read_text(encoding='utf-8')
+          gifs = re.findall(r'[^\s"\'<>()]*\.gif\b', readme, flags=re.IGNORECASE)
+          if gifs:
+              print(f'ERROR: README.md embeds GIF file(s): {gifs}', file=sys.stderr)
+              sys.exit(1)
+
+          refs = sorted(set(re.findall(r'assets-v3/[A-Za-z0-9._-]+', readme)))
+          if not refs:
+              print('ERROR: README.md references no assets-v3/ files', file=sys.stderr)
+              sys.exit(1)
+
+          missing = [p for p in refs if not pathlib.Path(p).is_file() or pathlib.Path(p).stat().st_size == 0]
+          if missing:
+              print(f'ERROR: Missing or empty static asset(s) referenced in README.md: {missing}', file=sys.stderr)
+              sys.exit(1)
+
+          print(f'Verified README.md embeds 0 GIFs and all {len(refs)} assets-v3/ files exist.')
+          PY
       - name: Commit changed assets only
         run: |
           git config user.name 'github-actions[bot]'
